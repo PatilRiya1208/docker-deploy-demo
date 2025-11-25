@@ -1,0 +1,61 @@
+yaml
+
+name: Deploy to EC2 using Docker Compose
+
+
+
+on:
+
+&nbsp; push:
+
+&nbsp; branches: \[ "main" ]
+
+
+
+jobs:
+
+&nbsp; deploy:
+
+&nbsp; runs-on: ubuntu-latest
+
+
+
+&nbsp; steps:
+
+&nbsp; - name: Checkout code
+
+&nbsp; uses: actions/checkout@v3
+
+
+
+&nbsp; - name: Set up SSH key
+
+&nbsp; uses: webfactory/ssh-agent@v0.7.0
+
+&nbsp; with:
+
+&nbsp; ssh-private-key: ${{ secrets.SSH\_PRIVATE\_KEY }}
+
+
+
+&nbsp; - name: Copy files to server
+
+&nbsp; run: |
+
+&nbsp; ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER\_USER }}@${{ secrets.SERVER\_IP }} \\
+
+&nbsp; "mkdir -p ~/docker-deploy-demo"
+
+&nbsp; scp -o StrictHostKeyChecking=no -r \* \\
+
+&nbsp; ${{ secrets.SERVER\_USER }}@${{ secrets.SERVER\_IP }}:~/docker-deploy-demo/
+
+
+
+&nbsp; - name: Deploy with Docker Compose
+
+&nbsp; run: |
+
+&nbsp; ssh -o StrictHostKeyChecking=no ${{ secrets.SERVER\_USER }}@${{ secrets.SERVER\_IP }} \\
+
+&nbsp; "cd docker-deploy-demo \&\& sudo docker-compose up -d --build"

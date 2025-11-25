@@ -1,0 +1,13 @@
+yaml
+
+version: '3'
+
+services:
+
+&nbsp; web:
+
+&nbsp; build: .
+
+&nbsp; ports:
+
+&nbsp; - "80:80"
